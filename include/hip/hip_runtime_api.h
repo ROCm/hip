@@ -3568,6 +3568,16 @@ hipError_t hipEventSynchronize(hipEvent_t event);
  * recorded on one or both events (that is, hipEventQuery() would return #hipErrorNotReady on at
  * least one of the events), then #hipErrorNotReady is returned.
  *
+ * @note On the AMD ROCm backend, event timestamps are obtained from GPU
+ * hardware profiling counters via the HSA runtime
+ * (@c hsa_amd_profiling_get_dispatch_time). As a result, the elapsed time
+ * reported by @ref hipEventElapsedTime reflects the actual GPU execution
+ * interval between the two recorded events, regardless of when
+ * @ref hipEventSynchronize or @ref hipEventElapsedTime is called on the host.
+ * Delaying synchronization until after GPU execution has completed does not
+ * increase the reported elapsed time. For more detailed per-dispatch kernel
+ * timing analysis, consider using rocprofv3 kernel traces.
+ *
  * @see hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventDestroy, hipEventRecord,
  * hipEventSynchronize
  */
