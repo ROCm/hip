@@ -4588,7 +4588,7 @@ hipError_t hipHostGetFlags(unsigned int* flagsPtr, void* hostPtr);
 /**
  *  @brief Register host memory so it can be accessed from the current device.
  *
- *  @param[out] hostPtr Pointer to host memory to be registered.
+ *  @param[in] hostPtr Pointer to host memory to be registered.
  *  @param[in] sizeBytes Size of the host memory
  *  @param[in] flags  See below.
  *
