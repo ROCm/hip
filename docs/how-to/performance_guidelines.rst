@@ -268,9 +268,10 @@ effective bandwidth.
 
 **Use page-locked memory for transfers**
 
-Page-locked (pinned) memory cannot be swapped to disk by the operating system,
-allowing the GPU to access it directly via DMA without CPU involvement. This
-eliminates an extra copy through a staging buffer and achieves higher bandwidth.
+Page-locked (pinned) memory is already mapped for the device, allowing the GPU
+to access it directly via DMA without CPU involvement. This eliminates an extra
+copy through a staging buffer and achieves higher bandwidth. For more details,
+see :ref:`pinned_host_memory`.
 
 .. code-block:: cuda
 

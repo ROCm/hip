@@ -65,9 +65,9 @@ C++ application.
 Pinned memory
 ================================================================================
 
-Pinned memory or page-locked memory is stored in pages that are locked in
-specific sectors in RAM and can't be migrated. The pointer can be used on both
-host and device. Accessing host-resident pinned memory in device kernels is
+Pinned memory, also called page-locked memory, is host memory that is mapped
+into the address space of the device, so the pointer can be used on both host
+and device. Accessing host-resident pinned memory in device kernels is
 generally not recommended for performance, as it can force the data to traverse
 the host-device interconnect such as PCIe, which is much slower than the
 on-device bandwidth.
@@ -79,6 +79,16 @@ improvement in bandwidth.
 
 The disadvantage of pinned memory is the reduced availability of RAM for other
 processes, which can negatively impact the overall performance of the host.
+
+.. note::
+
+  On Linux, pinned memory isn't guaranteed to stay at a fixed physical
+  location. By default, memory allocated with :cpp:func:`hipHostMalloc` is
+  backed by regular host pages, like memory that is allocated with ``malloc``
+  and registered with :cpp:func:`hipHostRegister`. The kernel can still migrate
+  these pages, for example during memory compaction. The driver then updates
+  the device mapping to the new pages, and it can stop the GPU queues of the
+  process until the update is complete, which pauses GPU work of the process.
 
 **Example:** Using pinned memory in HIP
 
