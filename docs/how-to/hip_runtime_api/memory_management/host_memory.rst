@@ -65,12 +65,16 @@ C++ application.
 Pinned memory
 ================================================================================
 
-Pinned memory, also called page-locked memory, is host memory that is mapped
-into the address space of the device, so the pointer can be used on both host
-and device. Accessing host-resident pinned memory in device kernels is
-generally not recommended for performance, as it can force the data to traverse
-the host-device interconnect such as PCIe, which is much slower than the
-on-device bandwidth.
+Pinned memory is host memory that is mapped into the address space of the
+device, so the pointer can be used on both host and device. It's also called
+page-locked memory, which is the name used in the HIP API reference and in
+CUDA. On Linux, this name doesn't mean that the pages are locked at a fixed
+physical location. For details, see the note later in this section.
+
+Accessing host-resident pinned memory in device kernels is generally not
+recommended for performance, as it can force the data to traverse the
+host-device interconnect such as PCIe, which is much slower than the on-device
+bandwidth.
 
 The advantage of pinned memory is the improved transfer time between host and
 device. For transfer operations, such as :cpp:func:`hipMemcpy` or :cpp:func:`hipMemcpyAsync`,

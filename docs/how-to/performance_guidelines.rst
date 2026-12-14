@@ -266,12 +266,12 @@ effective bandwidth.
    // Use a single large transfer
    hipMemcpy(d_data, h_data, n * sizeof(float), ...);
 
-**Use page-locked memory for transfers**
+**Use pinned memory for transfers**
 
-Page-locked (pinned) memory is already mapped for the device, allowing the GPU
-to access it directly via DMA without CPU involvement. This eliminates an extra
-copy through a staging buffer and achieves higher bandwidth. For more details,
-see :ref:`pinned_host_memory`.
+Pinned memory, also called page-locked memory, is already mapped for the
+device, allowing the GPU to access it directly via DMA without CPU involvement.
+This eliminates an extra copy through a staging buffer and achieves higher
+bandwidth. For more details, see :ref:`pinned_host_memory`.
 
 .. code-block:: cuda
 
@@ -283,7 +283,7 @@ see :ref:`pinned_host_memory`.
 **Use mapped memory on integrated systems**
 
 On integrated GPUs (APUs), the CPU and GPU share the same physical memory.
-Mapped page-locked memory allows zero-copy access, where the GPU reads directly
+Mapped pinned memory allows zero-copy access, where the GPU reads directly
 from host memory without requiring an explicit transfer, eliminating redundant
 copies.
 
@@ -292,7 +292,7 @@ copies.
    int integrated;
    hipDeviceGetAttribute(&integrated, hipDeviceAttributeIntegrated, device);
    if (integrated) {
-       // Use mapped page-locked memory - no explicit copy needed
+       // Use mapped pinned memory - no explicit copy needed
        hipHostMalloc(&ptr, size, hipHostMallocMapped);
    }
 
