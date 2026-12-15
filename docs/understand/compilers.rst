@@ -56,7 +56,10 @@ HIP allows you to compile kernels at runtime using the ``hiprtc*`` API. Kernels
 are stored as a text string, which is passed to HIPRTC alongside options to
 guide the compilation.
 
-For more information, see :doc:`HIP runtime compiler <../how-to/hip_rtc>`.
+For more information, see :doc:`HIP runtime compiler <../how-to/hip_rtc>`. Note
+that HIPRTC (``Comgr``) and offline ``amdclang++`` use different backend and
+LTO pipelines, which can affect register allocation and performance even with
+identical compiler flags; see :ref:`hiprtc_vs_aot_codegen`.
 
 .. _gfx_ip:
 

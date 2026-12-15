@@ -356,6 +356,51 @@ For more information on the differences between CU and WGP modes, please refer t
   HIPRTC assumes **WGP mode by default** for RDNA GPUs. This can be overridden by passing ``-mcumode`` as a compile
   option in :cpp:func:`hiprtcCompileProgram`.
 
+.. _hiprtc_vs_aot_codegen:
+
+Code generation and LTO pipeline differences from offline compilation
+---------------------------------------------------------------------
+
+HIPRTC and offline ``amdclang++`` compilation do not use the same backend
+compilation and linking pipeline, even when given identical kernel source code
+and compiler flags (such as ``-O3`` and ``--offload-arch=<arch>``):
+
+* **Direct HIPRTC compilation:** :cpp:func:`hiprtcCompileProgram` compiles
+  through ``Comgr`` directly to an AMDGPU code object.
+* **Offline ``amdclang++`` compilation:** ``amdclang++`` compiles through the
+  Clang driver and offload linker pipeline. With the new offload driver
+  (``--offload-new-driver``, enabled by default in ROCm 10.1 and later), device
+  compilation embeds LLVM bitcode and runs full device Link Time Optimization
+  (LTO) via ``clang-linker-wrapper`` by default, even for single translation
+  units compiled without ``-fgpu-rdc``.
+* **HIPRTC bitcode linking:** Compiling with ``-fgpu-rdc`` and
+  :cpp:func:`hiprtcGetBitcode`, then linking via :cpp:func:`hiprtcLinkCreate`,
+  :cpp:func:`hiprtcLinkAddData` (``HIPRTC_JIT_INPUT_LLVM_BITCODE``), and
+  :cpp:func:`hiprtcLinkComplete`, invokes ``Comgr``'s bitcode linking and code
+  generation path rather than ``clang-linker-wrapper``. It does not reproduce
+  offline ``amdclang++`` device LTO code generation.
+
+Because these pipelines run different optimization and pass sequences, identical
+kernels with identical flags can produce different vector/scalar register
+counts, register spilling behavior, instruction scheduling, and runtime
+performance between HIPRTC and offline ``amdclang++`` builds. Neither pipeline
+is universally faster across all kernels or architectures.
+
+Applications that rely on code-generation parity between runtime-compiled
+(JIT or autotuned) kernels and offline AOT builds should choose one of the
+following approaches:
+
+* **Disable device LTO on single-TU offline builds:** Pass
+  ``-foffload-lto=none`` to ``amdclang++`` to bypass ``clang-linker-wrapper``
+  device LTO and align single-translation-unit AOT code generation more closely
+  with direct HIPRTC compilation. See the
+  :doc:`ROCm compiler reference <llvm-project:reference/rocmcc>` for details
+  on ``-foffload-lto``.
+* **Compile JIT or autotuned candidates with ``amdclang++``:** When matching
+  default offline ``amdclang++`` device LTO behavior is required, invoke
+  ``amdclang++`` directly with the same flags as the AOT build instead of
+  HIPRTC.
+
 Linker APIs
 ===============================================================================
 
@@ -436,6 +481,13 @@ can be loaded and run using the ``hipModule*`` APIs.
     :cpp:func:`hiprtcLinkAddData` or :cpp:func:`hiprtcLinkAddFile`,
     :cpp:func:`hiprtcLinkComplete`, :cpp:func:`hipModuleLoadData`,
     :cpp:func:`hiprtcLinkDestroy`.
+
+.. note::
+
+  Linking bitcode produced with ``-fgpu-rdc`` through the HIPRTC Linker APIs
+  uses ``Comgr`` rather than ``clang-linker-wrapper`` and does not reproduce
+  offline ``amdclang++`` device LTO code generation. See
+  :ref:`hiprtc_vs_aot_codegen` for details.
 
 Input Types
 -------------------------------------------------------------------------------
